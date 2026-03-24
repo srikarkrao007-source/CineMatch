@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero">
+    <h1>Find Your Perfect Movie</h1>
+    <p class="hero-sub">Tell us what you like and we'll find the
+        best films for you.</p>
+</div>
+
+<div class="pref-card">
+    <form method="POST">
+
+        <div class="field">
+            <label>Favourite Genre</label>
+            <div class="genre-grid">
+                {% for g in genres %}
+                <label class="genre-chip">
+                    <input type="radio" name="genre" value="{{ g }}"
+                           {% if loop.first %}checked{% endif %}>
+                    <span>{{ g }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="field">
+            <label>Preferred Language</label>
+            <select name="language" class="input">
+                {% for l in languages %}
+                <option value="{{ l }}">{{ l }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn-primary">
+            Get Recommendations
+        </button>
+
+    </form>
+</div>
+
+{% endblock %}

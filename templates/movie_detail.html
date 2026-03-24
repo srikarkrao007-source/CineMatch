@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="detail-wrapper">
+
+    <div class="detail-left">
+        {% if movie.poster_url %}
+        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}"
+             class="detail-poster"/>
+        {% endif %}
+
+        <div class="rate-box">
+            <h3>Rate this Movie</h3>
+            <form method="POST"
+                  action="{{ url_for('rate_movie', movie_id=movie.id) }}">
+                <div class="star-row">
+                    {% for i in range(1, 6) %}
+                    <label class="star-label">
+                        <input type="radio" name="score" value="{{ i }}"
+                               {% if user_rating and user_rating.score == i %}
+                               checked{% endif %}>
+                        <span class="star">★</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn-primary"
+                        style="margin-top:12px;width:100%">
+                    {% if user_rating %}Update Rating
+                    {% else %}Submit Rating{% endif %}
+                </button>
+            </form>
+            {% if user_rating %}
+            <p class="your-rating">
+                Your rating: {{ user_rating.score }} / 5
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="detail-right">
+        <h1>{{ movie.title }}</h1>
+        <p class="meta">
+            {{ movie.year }} &nbsp;·&nbsp;
+            {{ movie.language }} &nbsp;·&nbsp;
+            {{ movie.genre }}
+        </p>
+        <p class="rating-big">
+            ⭐ {{ "%.1f"|format(movie.avg_rating) }} / 5
+        </p>
+        <p class="director">
+            <strong>Director:</strong> {{ movie.director }}
+        </p>
+        <p class="cast">
+            <strong>Cast:</strong> {{ movie.cast }}
+        </p>
+        <p class="description">{{ movie.description }}</p>
+
+        {% set in_wishlist = movie.id in wishlist_ids %}
+        <form method="POST"
+              action="{% if in_wishlist %}{{ url_for('remove_from_wishlist', movie_id=movie.id) }}{% else %}{{ url_for('add_to_wishlist', movie_id=movie.id) }}{% endif %}"
+              style="margin-top: 20px;">
+            <button type="submit" class="btn-wishlist">
+                {% if in_wishlist %}
+                &#10084; Remove from Wishlist
+                {% else %}
+                &#9825; Add to Wishlist
+                {% endif %}
+            </button>
+        </form>
+
+        {% if similar %}
+        <div class="similar-section">
+            <h2>You May Also Like</h2>
+            <div class="similar-grid">
+                {% for m in similar %}
+                <a href="{{ url_for('movie_detail', movie_id=m.id) }}"
+                   class="similar-card">
+                    {% if m.poster_url %}
+                    <img src="{{ m.poster_url }}" alt="{{ m.title }}"
+                         class="similar-poster"/>
+                    {% endif %}
+                    <p class="similar-title">{{ m.title }}</p>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

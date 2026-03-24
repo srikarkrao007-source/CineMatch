@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+    {% if query %}
+    <h1>Results for "{{ query }}"</h1>
+    <p>{{ movies|length }} movie{{ 's' if movies|length != 1 else '' }} found</p>
+    {% else %}
+    <h1>Search Movies</h1>
+    <p>Type something in the search bar above</p>
+    {% endif %}
+    <a href="{{ url_for('index') }}" class="btn-outline">Back to Home</a>
+</div>
+
+{% if movies %}
+<div class="movie-grid">
+    {% for movie in movies %}
+    <div class="movie-card">
+        <a href="{{ url_for('movie_detail', movie_id=movie.id) }}">
+            {% if movie.poster_url %}
+            <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" class="poster"/>
+            {% else %}
+            <div class="poster-placeholder">No Image</div>
+            {% endif %}
+            <div class="card-body">
+                <h3>{{ movie.title }}</h3>
+                <p class="meta">{{ movie.year }} &nbsp;·&nbsp; {{ movie.language }}</p>
+                <p class="meta">{{ movie.genre }}</p>
+                <p class="rating">{{ "%.1f"|format(movie.avg_rating) }} / 5</p>
+                <p class="desc">{{ movie.description[:90] }}...</p>
+            </div>
+        </a>
+        <form method="POST"
+              action="{% if movie.id in wishlist_ids %}{{ url_for('remove_from_wishlist', movie_id=movie.id) }}{% else %}{{ url_for('add_to_wishlist', movie_id=movie.id) }}{% endif %}"
+              style="padding: 0 14px 14px;">
+            <button type="submit" class="btn-wishlist-sm">
+                {% if movie.id in wishlist_ids %}&#10084; Wishlisted{% else %}&#9825; Wishlist{% endif %}
+            </button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+
+{% elif query %}
+<div class="empty">
+    <p>No movies found for "{{ query }}". Try a different keyword!</p>
+    <a href="{{ url_for('index') }}" class="btn-primary">Back to Home</a>
+</div>
+{% endif %}
+
+{% endblock %}
